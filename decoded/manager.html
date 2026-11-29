@@ -1095,7 +1095,8 @@ function filterResidents() {
   if (!q) { renderResidents(); return; }
   renderResidents(allResidents.filter(function(r) {
     var fullName = ((r.first_name || '') + ' ' + (r.last_name || '')).toLowerCase();
-    return fullName.includes(q) || (r.phone || '').includes(q);
+    var address = ((r.street || '') + ' ' + (r.house_number || '')).toLowerCase();
+    return fullName.includes(q) || (r.phone || '').includes(q) || address.includes(q);
   }));
 }
 
