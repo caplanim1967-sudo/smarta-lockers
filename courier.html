@@ -646,7 +646,7 @@
         style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:14px;color:var(--text);font-family:monospace;outline:none;text-align:right">
     </div>
     <div style="background:rgba(79,142,247,0.07);border:1px solid rgba(79,142,247,0.2);border-radius:8px;padding:9px 13px;font-size:12px;color:var(--muted);margin-bottom:18px">
-      סיסמה ראשונית: <strong style="color:var(--text)">Smarta2026!</strong>
+      סיסמה זמנית אקראית תוצג אחרי היצירה, והמשתמש יחליף אותה בכניסה הראשונה
     </div>
     <div style="display:flex;gap:10px">
       <button id="mgr-save-btn" onclick="saveManager()"
@@ -682,7 +682,7 @@
       <input id="c-phone" type="tel" dir="ltr" placeholder="05XXXXXXXX" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:14px;color:var(--text);font-family:Heebo,sans-serif;outline:none;text-align:right">
     </div>
     <div id="c-new-password-hint" style="background:rgba(79,142,247,0.08);border:1px solid rgba(79,142,247,0.2);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--accent);margin-bottom:16px">
-      🔑 סיסמה זמנית: <strong>Smarta2026!</strong> — השליח יתבקש לשנות בכניסה הראשונה
+      🔑 סיסמה זמנית אקראית תוצג אחרי היצירה, והמשתמש יחליף אותה בכניסה הראשונה
     </div>
     <div id="c-active-row" style="display:none;margin-bottom:20px;padding:12px;background:var(--surface2);border-radius:8px">
       <div style="font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:600">סטטוס שליח</div>
@@ -1605,7 +1605,8 @@
         }
         closeCourierModal();
         if (!wasEditing && res.temp_password) {
-          showToast('שליח נוסף ✓ · סיסמה זמנית: ' + res.temp_password, 6000);
+          showToast('שליח נוסף ✓');
+          showTempPassword(phone, res.temp_password);
         } else {
           showToast(wasEditing ? 'שליח עודכן ✓' : 'שליח נוסף ✓');
         }
@@ -1794,6 +1795,22 @@
     document.getElementById('manager-modal').style.display = 'none';
   }
 
+function showTempPassword(login, password) {
+  var old = document.getElementById('temp-pass-box'); if (old) old.remove();
+  var box = document.createElement('div');
+  box.id = 'temp-pass-box';
+  box.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:9999';
+  var val = 'direction:ltr;font-family:monospace;font-size:18px;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px;margin:4px 0 14px;user-select:all;-webkit-user-select:all';
+  box.innerHTML = '<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px 28px;max-width:360px;width:90%;text-align:center">' +
+    '<div style="font-weight:700;font-size:16px;margin-bottom:14px">🔑 פרטי כניסה למשתמש החדש</div>' +
+    '<div style="font-size:12px;color:var(--muted)">שם משתמש</div><div style="' + val + '">' + _esc(login) + '</div>' +
+    '<div style="font-size:12px;color:var(--muted)">סיסמה זמנית</div><div id="temp-pass-value" style="' + val + '">' + _esc(password) + '</div>' +
+    '<div style="font-size:13px;color:var(--muted);margin-bottom:16px">הסיסמה מוצגת עכשיו בלבד. העבר אותה למשתמש, והוא יבחר סיסמה משלו בכניסה הראשונה.</div>' +
+    '<button id="temp-pass-ok" style="background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px 24px;font-weight:700;font-family:inherit;cursor:pointer">העברתי, אפשר לסגור</button></div>';
+  document.body.appendChild(box);
+  document.getElementById('temp-pass-ok').onclick = function() { box.remove(); };
+}
+
   function saveManager() {
     var first    = document.getElementById('mgr-first').value.trim();
     var last     = document.getElementById('mgr-last').value.trim();
@@ -1814,6 +1831,7 @@
       if (data && data.error) { errEl.textContent = data.error; errEl.style.display = 'block'; return; }
       closeManagerModal();
       showToast('מנהל שילוח "' + username + '" נוצר ✓');
+      if (data && data.temp_password) showTempPassword(data.username, data.temp_password);
       loadManagers();
     }).catch(function() {
       btn.disabled = false;
