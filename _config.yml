@@ -1,0 +1,12 @@
+# Only the site pages are published. Everything listed here stays off smarta.is.
+exclude:
+  - CLAUDE.md
+  - PROJECT_STATUS.md
+  - "*.log"
+  - wrangler.jsonc
+  - bundle
+  - decoded
+  - firmware
+  - scripts
+  - worker
+  - node_modules

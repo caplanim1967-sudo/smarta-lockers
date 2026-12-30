@@ -7,3 +7,8 @@
 
 # firmware secrets (never commit)
 firmware/src/secrets.h
+
+# internal notes and logs (never commit)
+CLAUDE.md
+PROJECT_STATUS.md
+*.log
