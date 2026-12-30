@@ -641,8 +641,8 @@
       </div>
     </div>
     <div style="margin-bottom:14px">
-      <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:5px">שם משתמש לכניסה *</label>
-      <input id="mgr-username" type="text" dir="ltr" autocomplete="off"
+      <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:5px">נייד (ישמש כשם המשתמש) *</label>
+      <input id="mgr-phone" type="tel" placeholder="0501234567" maxlength="11" dir="ltr" autocomplete="off"
         style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:14px;color:var(--text);font-family:monospace;outline:none;text-align:right">
     </div>
     <div style="background:rgba(79,142,247,0.07);border:1px solid rgba(79,142,247,0.2);border-radius:8px;padding:9px 13px;font-size:12px;color:var(--muted);margin-bottom:18px">
@@ -1604,7 +1604,7 @@
           return;
         }
         closeCourierModal();
-        if (!wasEditing && res.temp_password) {
+        if (!wasEditing && (res.temp_password || res.existing_password)) {
           showToast('שליח נוסף ✓');
           showTempPassword(phone, res.temp_password);
         } else {
@@ -1770,7 +1770,7 @@
           : '<span style="background:rgba(107,114,128,0.1);color:var(--muted);border:1px solid var(--border);border-radius:10px;padding:2px 9px;font-size:11px;font-weight:700">מושבת</span>';
         return '<tr>' +
           '<td>' + _esc((m.first_name||'') + ' ' + (m.last_name||'')) + '</td>' +
-          '<td style="font-family:monospace;direction:ltr;text-align:right">' + _esc(m.username||'') + '</td>' +
+          '<td style="font-family:monospace;direction:ltr;text-align:right">' + _esc(m.phone||m.username||'') + '</td>' +
           '<td>' + statusBadge + '</td>' +
           '<td>' +
             '<button onclick="toggleManagerActive(\'' + m.id + '\',' + (m.active?0:1) + ')" style="background:none;border:1px solid var(--border);border-radius:6px;color:var(--muted);font-size:11px;padding:3px 8px;cursor:pointer">' +
@@ -1785,7 +1785,7 @@
   }
 
   function openAddManager() {
-    ['mgr-first','mgr-last','mgr-username'].forEach(function(id) { document.getElementById(id).value = ''; });
+    ['mgr-first','mgr-last','mgr-phone'].forEach(function(id) { document.getElementById(id).value = ''; });
     document.getElementById('manager-modal-err').style.display = 'none';
     document.getElementById('manager-modal').style.display = 'flex';
     setTimeout(function() { document.getElementById('mgr-first').focus(); }, 50);
@@ -1802,11 +1802,11 @@ function showTempPassword(login, password) {
   box.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:9999';
   var val = 'direction:ltr;font-family:monospace;font-size:18px;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px;margin:4px 0 14px;user-select:all;-webkit-user-select:all';
   box.innerHTML = '<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px 28px;max-width:360px;width:90%;text-align:center">' +
-    '<div style="font-weight:700;font-size:16px;margin-bottom:14px">🔑 פרטי כניסה למשתמש החדש</div>' +
+    '<div style="font-weight:700;font-size:16px;margin-bottom:14px">' + (password ? '🔑 פרטי כניסה למשתמש החדש' : '✓ המשתמש נוסף, והוא כבר מוכר במערכת') + '</div>' +
     '<div style="font-size:12px;color:var(--muted)">שם משתמש</div><div style="' + val + '">' + _esc(login) + '</div>' +
-    '<div style="font-size:12px;color:var(--muted)">סיסמה זמנית</div><div id="temp-pass-value" style="' + val + '">' + _esc(password) + '</div>' +
-    '<div style="font-size:13px;color:var(--muted);margin-bottom:16px">הסיסמה מוצגת עכשיו בלבד. העבר אותה למשתמש, והוא יבחר סיסמה משלו בכניסה הראשונה.</div>' +
-    '<button id="temp-pass-ok" style="background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px 24px;font-weight:700;font-family:inherit;cursor:pointer">העברתי, אפשר לסגור</button></div>';
+    (password ? '<div style="font-size:12px;color:var(--muted)">סיסמה זמנית</div><div id="temp-pass-value" style="' + val + '">' + _esc(password) + '</div>' : '') +
+    '<div style="font-size:13px;color:var(--muted);margin-bottom:16px">' + (password ? 'הסיסמה מוצגת עכשיו בלבד. העבר אותה למשתמש, והוא יבחר סיסמה משלו בכניסה הראשונה.' : 'אין סיסמה חדשה: הוא נכנס עם הנייד והסיסמה שכבר יש לו, לכל החברות והיישובים. אם שכח אותה, "שכחתי שם משתמש / סיסמה" בדף הכניסה ישלח קוד לנייד שלו.') + '</div>' +
+    '<button id="temp-pass-ok" style="background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px 24px;font-weight:700;font-family:inherit;cursor:pointer">' + (password ? 'העברתי, אפשר לסגור' : 'הבנתי') + '</button></div>';
   document.body.appendChild(box);
   document.getElementById('temp-pass-ok').onclick = function() { box.remove(); };
 }
@@ -1814,24 +1814,24 @@ function showTempPassword(login, password) {
   function saveManager() {
     var first    = document.getElementById('mgr-first').value.trim();
     var last     = document.getElementById('mgr-last').value.trim();
-    var username = document.getElementById('mgr-username').value.trim();
+    var phone    = document.getElementById('mgr-phone').value.replace(/[-\s]/g, '');
     var errEl    = document.getElementById('manager-modal-err');
     errEl.style.display = 'none';
     if (!first)    { errEl.textContent = 'שם פרטי הוא שדה חובה';   errEl.style.display = 'block'; return; }
     if (!last)     { errEl.textContent = 'שם משפחה הוא שדה חובה';  errEl.style.display = 'block'; return; }
-    if (!username) { errEl.textContent = 'שם משתמש הוא שדה חובה';  errEl.style.display = 'block'; return; }
+    if (!/^05\d{8}$/.test(phone)) { errEl.textContent = 'נייד חייב להיות 10 ספרות ולהתחיל ב-05';  errEl.style.display = 'block'; return; }
     var companyId = _myCompanyId();
     if (!companyId) return;
     var btn = document.getElementById('mgr-save-btn');
     btn.disabled = true;
     _apiPost('/api/courier-companies/' + companyId + '/users', {
-      first_name: first, last_name: last, username: username, role: 'courier_manager'
+      first_name: first, last_name: last, phone: phone, role: 'courier_manager'
     }).then(function(data) {
       btn.disabled = false;
       if (data && data.error) { errEl.textContent = data.error; errEl.style.display = 'block'; return; }
       closeManagerModal();
-      showToast('מנהל שילוח "' + username + '" נוצר ✓');
-      if (data && data.temp_password) showTempPassword(data.username, data.temp_password);
+      showToast('מנהל שילוח "' + phone + '" נוצר ✓');
+      if (data && (data.temp_password || data.existing_password)) showTempPassword(data.login || data.username, data.temp_password);
       loadManagers();
     }).catch(function() {
       btn.disabled = false;
